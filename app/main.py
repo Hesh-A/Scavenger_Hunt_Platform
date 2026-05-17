@@ -81,7 +81,7 @@ def page_leaderboard():
 
 @app.get("/ctf")
 def page_ctf():
-    return FileResponse("templates/submissions.html")
+    return FileResponse("templates/challenges.html")
 
 @app.get("/challenge/{challenge_id}/questions")
 def page_challenge_questions(challenge_id: int):

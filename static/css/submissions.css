@@ -50,6 +50,108 @@ body {
     gap: 20px;
 }
 
+.challenge-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.section-title {
+    margin: 0;
+    font-size: clamp(18px, 3vw, 26px);
+    letter-spacing: 0.12em;
+    color: #d8f8d8;
+}
+
+.story-mode-entry {
+    width: 100%;
+    display: flex;
+    font-family: "Kode Mono", monospace;
+    justify-content: space-between;
+    align-items: center;
+    height: clamp(60px, 10vw, 100px);
+    padding: 0 20px;
+    border: none;
+    border-bottom: 2px solid #ff2e2e;
+    background-color: #191919;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 10px;
+    transition: filter 0.1s ease;
+}
+
+.story-mode-entry:hover {
+    filter: brightness(1.2);
+}
+
+.story-mode-entry.is-open {
+    border-bottom-color: #ff2e2e;
+}
+
+.story-mode-entry-title {
+    font-size: clamp(16px, 3vw, 32px);
+    font-weight: 400;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 60%;
+}
+
+.story-mode-entry-subtitle {
+    font-size: clamp(16px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.story-mode-list {
+    display: none;
+}
+
+.story-mode-list.is-open {
+    display: block;
+}
+
+.other-mode-entry {
+    width: 100%;
+    display: flex;
+    font-family: "Kode Mono", monospace;
+    justify-content: space-between;
+    align-items: center;
+    height: clamp(60px, 10vw, 100px);
+    padding: 0 20px;
+    border: none;
+    border-bottom: 2px solid var(--primary-red);
+    background-color: #191919;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 10px;
+    transition: filter 0.1s ease;
+}
+
+.other-mode-entry:hover {
+    filter: brightness(1.2);
+}
+
+.standard-list {
+    display: none;
+}
+
+.standard-list.is-open {
+    display: block;
+}
+
+.challenge-empty {
+    padding: 16px 20px;
+    background: #191919;
+    border-left: 3px solid #6fff6f;
+    color: #d5d5d5;
+    font-size: clamp(14px, 2vw, 16px);
+}
+
 h1 {
     font-size: clamp(24px, 5vw, 48px);
     margin-bottom: 10px;
