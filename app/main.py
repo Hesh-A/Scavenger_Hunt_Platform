@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="CTF Platform",
+    title="Scavenger Hunt",
     description=(
         "REST API for a Capture-the-Flag competition.\n\n"
         "## Authentication\n"
@@ -53,7 +53,7 @@ app = FastAPI(
         "4. Watch the leaderboard at `GET /api/leaderboard/`\n"
     ),
     version="2.0.0",
-    contact={"name": "CTF Admin"},
+    contact={"name": "Scavenger Hunt Admin"},
     lifespan=lifespan,
 )
 

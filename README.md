@@ -1,6 +1,6 @@
-# CTF Platform
+# Scavenger Hunt Platform
 
-A REST API for running a Capture-the-Flag competition. Built with FastAPI, SQLModel, and SQLite.
+A REST API for running a question-based Scavenger Hunt competition. Built with FastAPI, SQLModel, and SQLite.
 
 ## Requirements
 
@@ -103,7 +103,7 @@ The platform uses a **question-based system** with automatic grading . Each chal
   - Example: `expected_answer="GPSLatitude|GPSLongitude"` requires both to be chosen
 
 - **`regex`** - Pattern matching
-  - Example: `expected_answer="CTF_[A-Z0-9]{4}"` matches "CTF_ABC1"
+  - Example: `expected_answer="SH_[A-Z0-9]{4}"` matches "SH_ABC1"
   
 - **`numeric`** - Number with tolerance
   - Example: `expected_answer="42"` with `tolerance=0.5` matches 41.5-42.5
@@ -182,6 +182,19 @@ The UI renders three numeric boxes (hour, minute, and second) and submits a sing
 ## API Reference
 
 ## Frontend Notes
+
+- Core page templates:
+  - `templates/create.html` (team creation)
+  - `templates/join.html` (team join)
+  - `templates/challenges.html` (challenge browser)
+  - `templates/challenge_questions.html` (question submission)
+  - `templates/index.html` (leaderboard)
+- Core frontend scripts:
+  - `static/js/create.js`
+  - `static/js/join.js`
+  - `static/js/challenge_browser.js`
+  - `static/js/challenge_questions.js`
+  - `static/js/leaderboard.js`
 
 - The `/ctf` page groups content into:
   - **Story Mode** (Murder Mystery entry that expands into story sections)
