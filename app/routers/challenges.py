@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/challenges", tags=["Challenges"])
 
 STRICT_DATE_FORMAT = "%Y - %m - %d"
+WRONG_ATTEMPT_PENALTY = 5
 
 
 def parse_strict_date(value: str) -> datetime:
@@ -39,6 +40,26 @@ def parse_strict_date(value: str) -> datetime:
     if not re.fullmatch(r"\d{4} - \d{2} - \d{2}", value):
         raise ValueError("Date must match YYYY - MM - DD")
     return datetime.strptime(value, STRICT_DATE_FORMAT)
+
+
+def get_completed_challenge_ids(session: Session, team_id: int) -> set[int]:
+    return {
+        row.challenge_id
+        for row in session.exec(
+            select(ChallengeCompletion).where(ChallengeCompletion.team_id == team_id)
+        ).all()
+    }
+
+
+def get_lock_status(challenge: Challenge, completed_ids: set[int], session: Session) -> tuple[bool, str | None]:
+    prerequisite_id = challenge.prerequisite_challenge_id
+    if prerequisite_id is None or prerequisite_id in completed_ids:
+        return False, None
+
+    prerequisite = session.get(Challenge, prerequisite_id)
+    if prerequisite:
+        return True, f"Complete '{prerequisite.title}' to unlock this section."
+    return True, "Complete the prerequisite section to unlock this challenge."
 
 
 
@@ -161,8 +182,7 @@ def validate_answer(question: Question, submitted_answer: str) -> Tuple[int, str
     summary="List all challenges",
     description=(
         "Returns every challenge sorted by difficulty. "
-        "The `solved` field is `true` when the authenticated team has already submitted the correct flag. "
-        "The flag itself is **never** included in the response."
+        "The `solved` field is `true` when the authenticated team has already submitted the correct answer. "
     ),
 )
 def list_challenges(
@@ -174,21 +194,25 @@ def list_challenges(
 ):
     challenges = session.exec(select(Challenge).offset(offset).limit(limit)).all()
 
-    solved_ids = {sub.challenge_id for sub in session.exec(
-        select(ChallengeCompletion).where(ChallengeCompletion.team_id == member.team_id)
-    ).all()}
+    solved_ids = get_completed_challenge_ids(session, member.team_id)
 
-    return [
-        ChallengePublic(
-            id=c.id,
-            title=c.title,
-            points=c.points,
-            difficulty=c.difficulty,
-            description=c.description,
-            solved=c.id in solved_ids,
+    response: list[ChallengePublic] = []
+    for challenge in challenges:
+        locked, unlock_message = get_lock_status(challenge, solved_ids, session)
+        response.append(
+            ChallengePublic(
+                id=challenge.id,
+                title=challenge.title,
+                points=challenge.points,
+                difficulty=challenge.difficulty,
+                description=challenge.description,
+                solved=challenge.id in solved_ids,
+                locked=locked,
+                unlock_message=unlock_message,
+            )
         )
-        for c in challenges
-    ]
+
+    return response
 
 
 @router.get(
@@ -205,6 +229,11 @@ def get_challenge_questions(
     challenge = session.get(Challenge, challenge_id)
     if not challenge:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found.")
+
+    solved_ids = get_completed_challenge_ids(session, member.team_id)
+    locked, unlock_message = get_lock_status(challenge, solved_ids, session)
+    if locked:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=unlock_message)
     
     questions = session.exec(
         select(Question)
@@ -260,6 +289,11 @@ def submit_questions(
     if not challenge:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Challenge not found.")
 
+    solved_ids = get_completed_challenge_ids(session, member.team_id)
+    locked, unlock_message = get_lock_status(challenge, solved_ids, session)
+    if locked:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=unlock_message)
+
     # Check if team has already completed this challenge
     existing_completion = session.exec(
         select(ChallengeCompletion).where(
@@ -283,8 +317,11 @@ def submit_questions(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No questions found for this challenge.")
 
     total_points_earned = 0
+    total_penalty_applied = 0
     questions_answered = 0
     breakdown = []
+
+    team = session.get(Team, member.team_id)
 
     # Process each submitted answer
     for question in questions:
@@ -299,45 +336,101 @@ def submit_questions(
                 )
             ).first()
             
-            if not existing_answer:
-                # Use validation for all answers (empty or not)
-                points_awarded, validation_status = validate_answer(question, answer_text)
-                
-                # Always record the answer (even if wrong)
-                question_answer = QuestionAnswer(
-                    team_id=member.team_id,
-                    question_id=question.id,
-                    answer_text=answer_text.strip(),
-                    points_awarded=points_awarded,
-                )
-                session.add(question_answer)
-                
-                # Only count as "answered" and add to team points if they got points
-                if points_awarded > 0:
-                    total_points_earned += points_awarded
-                    questions_answered += 1
-                    
-                    # Update team's total points
-                    team = session.get(Team, member.team_id)
-                    if team:
-                        team.total_points += points_awarded
-                
-                breakdown.append({
-                    "question_id": question.id,
-                    "question_text": question.question_text,
-                    "points_awarded": points_awarded,
-                    "max_points": question.points,
-                    "status": validation_status,
-                    "submitted_answer": answer_text.strip()
-                })
-            else:
+            if existing_answer and existing_answer.is_correct:
                 breakdown.append({
                     "question_id": question.id,
                     "question_text": question.question_text,
                     "points_awarded": 0,
                     "max_points": question.points,
-                    "status": "already_answered",
+                    "status": "already_correct",
                     "submitted_answer": existing_answer.answer_text
+                })
+                continue
+
+            _, validation_status = validate_answer(question, answer_text)
+            cleaned_answer = answer_text.strip()
+
+            if validation_status == "correct":
+                existing_wrong_attempts = existing_answer.wrong_attempts if existing_answer else 0
+                penalty_total = min(question.points, existing_wrong_attempts * WRONG_ATTEMPT_PENALTY)
+                points_awarded = max(question.points - penalty_total, 0)
+
+                previous_points = existing_answer.points_awarded if existing_answer else 0
+                points_delta = max(points_awarded - previous_points, 0)
+
+                if existing_answer:
+                    existing_answer.answer_text = cleaned_answer
+                    existing_answer.points_awarded = points_awarded
+                    existing_answer.is_correct = True
+                else:
+                    session.add(
+                        QuestionAnswer(
+                            team_id=member.team_id,
+                            question_id=question.id,
+                            answer_text=cleaned_answer,
+                            points_awarded=points_awarded,
+                            wrong_attempts=0,
+                            is_correct=True,
+                        )
+                    )
+
+                if points_delta > 0:
+                    total_points_earned += points_delta
+                    questions_answered += 1
+                    if team:
+                        team.total_points += points_delta
+
+                breakdown.append({
+                    "question_id": question.id,
+                    "question_text": question.question_text,
+                    "points_awarded": points_awarded,
+                    "max_points": question.points,
+                    "status": "correct",
+                    "submitted_answer": cleaned_answer,
+                    "wrong_attempts": existing_wrong_attempts,
+                    "penalty_total": penalty_total,
+                })
+            else:
+                previous_wrong_attempts = existing_answer.wrong_attempts if existing_answer else 0
+                updated_wrong_attempts = previous_wrong_attempts + 1
+
+                previous_penalty_total = min(question.points, previous_wrong_attempts * WRONG_ATTEMPT_PENALTY)
+                updated_penalty_total = min(question.points, updated_wrong_attempts * WRONG_ATTEMPT_PENALTY)
+                penalty_this_attempt = max(updated_penalty_total - previous_penalty_total, 0)
+                total_penalty_applied += penalty_this_attempt
+
+                if existing_answer:
+                    existing_answer.answer_text = cleaned_answer
+                    existing_answer.points_awarded = 0
+                    existing_answer.is_correct = False
+                    existing_answer.wrong_attempts = updated_wrong_attempts
+                else:
+                    session.add(
+                        QuestionAnswer(
+                            team_id=member.team_id,
+                            question_id=question.id,
+                            answer_text=cleaned_answer,
+                            points_awarded=0,
+                            wrong_attempts=1,
+                            is_correct=False,
+                        )
+                    )
+
+                hint_text = None
+                if question.hint and updated_wrong_attempts >= question.hint_unlock_attempts:
+                    hint_text = question.hint
+
+                breakdown.append({
+                    "question_id": question.id,
+                    "question_text": question.question_text,
+                    "points_awarded": 0,
+                    "max_points": question.points,
+                    "status": validation_status,
+                    "submitted_answer": cleaned_answer,
+                    "wrong_attempts": updated_wrong_attempts,
+                    "penalty_this_attempt": penalty_this_attempt,
+                    "penalty_total": updated_penalty_total,
+                    "hint": hint_text,
                 })
         elif question.required:
             breakdown.append({
@@ -349,14 +442,25 @@ def submit_questions(
                 "submitted_answer": ""
             })
 
-    # Check if all required questions are answered
-    all_required_answered = all(
-        question.id in submission.answers and submission.answers[question.id].strip()
-        for question in questions if question.required
+    required_questions = [question for question in questions if question.required]
+    required_ids = [question.id for question in required_questions]
+
+    required_answers = (
+        session.exec(
+            select(QuestionAnswer).where(
+                QuestionAnswer.team_id == member.team_id,
+                QuestionAnswer.question_id.in_(required_ids),
+            )
+        ).all()
+        if required_ids
+        else []
     )
 
-    # If all required questions are answered, mark challenge as complete
-    if all_required_answered and total_points_earned > 0:
+    correct_required_ids = {answer.question_id for answer in required_answers if answer.is_correct}
+    all_required_correct = all(question_id in correct_required_ids for question_id in required_ids)
+
+    # Mark challenge complete only when all required questions are correct.
+    if all_required_correct:
         session.add(
             ChallengeCompletion(
                 challenge_id=challenge.id,
@@ -379,6 +483,7 @@ def submit_questions(
 
     return QuestionSubmissionResponse(
         total_points_earned=total_points_earned,
+        total_penalty_applied=total_penalty_applied,
         questions_answered=questions_answered,
         breakdown=breakdown,
         automarking_enabled=True,

@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const DATE_FORMAT_REGEX = /^\d{4} - \d{2} - \d{2}$/;
   const COORD_FORMAT_REGEX = /^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/;
-  const TIME_FORMAT_REGEX = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  const TIME_FORMAT_REGEX = /^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
 
   function isValidStrictDate(value) {
     if (!DATE_FORMAT_REGEX.test(value)) {
@@ -103,7 +103,8 @@ document.addEventListener("DOMContentLoaded", () => {
     blocks.forEach((block) => {
       const hourInput = block.querySelector("[data-time-part='hour']");
       const minuteInput = block.querySelector("[data-time-part='minute']");
-      const parts = [hourInput, minuteInput];
+      const secondInput = block.querySelector("[data-time-part='second']");
+      const parts = [hourInput, minuteInput, secondInput];
 
       parts.forEach((input, index) => {
         const maxLength = Number(input.getAttribute("maxlength"));
@@ -268,6 +269,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <input type="text" id="question-${q.id}-hour" data-time-part="hour" maxlength="2" inputmode="numeric" placeholder="HH" aria-label="Hour" />
             <span class="time-separator">:</span>
             <input type="text" id="question-${q.id}-minute" data-time-part="minute" maxlength="2" inputmode="numeric" placeholder="MM" aria-label="Minute" />
+            <span class="time-separator">:</span>
+            <input type="text" id="question-${q.id}-second" data-time-part="second" maxlength="2" inputmode="numeric" placeholder="SS" aria-label="Second" />
           </div>`;
       } else {
         inputHtml = `<input type="text" id="question-${q.id}" placeholder="Your answer..." />`;
@@ -341,11 +344,13 @@ document.addEventListener("DOMContentLoaded", () => {
       } else if (q.question_type === "time_blocks") {
         const hourInput = document.getElementById(`question-${q.id}-hour`);
         const minuteInput = document.getElementById(`question-${q.id}-minute`);
+        const secondInput = document.getElementById(`question-${q.id}-second`);
 
-        if (hourInput && minuteInput) {
+        if (hourInput && minuteInput && secondInput) {
           const hour = hourInput.value.trim();
           const minute = minuteInput.value.trim();
-          value = (hour || minute) ? `${hour}:${minute}` : "";
+          const second = secondInput.value.trim();
+          value = (hour || minute || second) ? `${hour}:${minute}:${second}` : "";
           input = hourInput;
         }
       }
@@ -374,7 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (hasError) {
       showResponse(
         dateFormatError
-          ? "Please check your format. Use YYYY - MM - DD for dates, HH:MM for time, or lat,lng for coordinates."
+          ? "Please check your format. Use YYYY - MM - DD for dates, HH:MM:SS for time, or lat,lng for coordinates."
           : "Please answer all required questions.",
         "error"
       );
@@ -399,6 +404,9 @@ document.addEventListener("DOMContentLoaded", () => {
             summary: [
               `Points earned: ${result.total_points_earned}`,
               `Questions answered: ${result.questions_answered}`,
+              ...(result.total_penalty_applied > 0
+                ? [`Penalty applied this submission: -${result.total_penalty_applied}`]
+                : []),
             ],
             breakdown: result.breakdown || [],
           },
@@ -463,11 +471,23 @@ document.addEventListener("DOMContentLoaded", () => {
               .map((item) => {
                 const statusText = String(item.status || "unknown").replace(/_/g, " ");
                 const statusClass = item.points_awarded > 0 ? "is-correct" : "is-incorrect";
+                const attemptsLine = Number.isInteger(item.wrong_attempts)
+                  ? `<div class="response-breakdown-status">Wrong attempts: ${item.wrong_attempts}</div>`
+                  : "";
+                const penaltyLine = Number.isInteger(item.penalty_this_attempt) && item.penalty_this_attempt > 0
+                  ? `<div class="response-breakdown-status">Penalty this attempt: -${item.penalty_this_attempt}</div>`
+                  : "";
+                const hintLine = item.hint
+                  ? `<div class="response-breakdown-status"><strong>Hint:</strong> ${item.hint}</div>`
+                  : "";
                 return `
                   <div class="response-breakdown-item ${statusClass}">
                     <div class="response-breakdown-text">
                       <div class="response-breakdown-question">${item.question_text}</div>
                       <div class="response-breakdown-status">${statusText}</div>
+                      ${attemptsLine}
+                      ${penaltyLine}
+                      ${hintLine}
                     </div>
                     <div class="response-points">${item.points_awarded}/${item.max_points}</div>
                   </div>

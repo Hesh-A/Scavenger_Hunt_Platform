@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import countdown
-from database import ChallengeCompletion, Question
+from database import Challenge, ChallengeCompletion, Question
 from sqlmodel import Session
 
 
@@ -41,6 +41,18 @@ class TestListChallenges:
         r = client_alpha.get("/api/challenges/?limit=1&offset=0")
         assert r.status_code == 200
         assert len(r.json()) == 1
+
+    def test_locked_field_true_when_prerequisite_unsolved(self, client_alpha, session, challenge_easy, challenge_hard):
+        challenge_hard.prerequisite_challenge_id = challenge_easy.id
+        session.add(challenge_hard)
+        session.commit()
+
+        r = client_alpha.get("/api/challenges/")
+        assert r.status_code == 200
+        data = r.json()
+        hard = next(ch for ch in data if ch["id"] == challenge_hard.id)
+        assert hard["locked"] is True
+        assert "unlock" in hard["unlock_message"].lower()
 
 
 class TestSubmitFlag:
@@ -187,3 +199,64 @@ class TestSubmitFlag:
         assert r2.status_code == 200
         assert r1.json()["total_points_earned"] == 50
         assert r2.json()["total_points_earned"] == 50
+
+    def test_wrong_then_correct_allows_retry_with_penalty(self, client_alpha, session, challenge_easy):
+        question = self._add_question(session, challenge_easy.id, points=50)
+
+        wrong = client_alpha.post(
+            f"/api/challenges/{challenge_easy.id}/submit-questions",
+            json={"answers": {question.id: "9999"}},
+        )
+        assert wrong.status_code == 200
+        assert wrong.json()["total_points_earned"] == 0
+        assert wrong.json()["total_penalty_applied"] == 5
+
+        correct = client_alpha.post(
+            f"/api/challenges/{challenge_easy.id}/submit-questions",
+            json={"answers": {question.id: "8080"}},
+        )
+        assert correct.status_code == 200
+        body = correct.json()
+        assert body["total_points_earned"] == 45
+        assert body["breakdown"][0]["penalty_total"] == 5
+
+    def test_hint_unlocked_after_three_wrong_attempts(self, client_alpha, session, challenge_easy):
+        question = Question(
+            challenge_id=challenge_easy.id,
+            question_text="Find the meeting format",
+            question_type="text",
+            required=True,
+            points=30,
+            order=1,
+            expected_answer="what3words",
+            answer_type="exact",
+            case_sensitive=False,
+            hint="Check the shortened URL domain in the DM screenshot.",
+            hint_unlock_attempts=3,
+        )
+        session.add(question)
+        session.commit()
+        session.refresh(question)
+
+        for attempt in range(1, 4):
+            r = client_alpha.post(
+                f"/api/challenges/{challenge_easy.id}/submit-questions",
+                json={"answers": {question.id: "wrong"}},
+            )
+            assert r.status_code == 200
+            breakdown = r.json()["breakdown"][0]
+            if attempt < 3:
+                assert breakdown["hint"] is None
+            else:
+                assert breakdown["hint"] is not None
+
+    def test_locked_challenge_submit_returns_403(self, client_alpha, session, challenge_easy, challenge_hard):
+        challenge_hard.prerequisite_challenge_id = challenge_easy.id
+        session.add(challenge_hard)
+        session.commit()
+
+        r = client_alpha.post(
+            f"/api/challenges/{challenge_hard.id}/submit-questions",
+            json={"answers": {}},
+        )
+        assert r.status_code == 403
