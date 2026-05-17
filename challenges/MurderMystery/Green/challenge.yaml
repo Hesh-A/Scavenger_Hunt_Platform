@@ -1,0 +1,10 @@
+title: "Green : The Victim"
+points: 300
+difficulty: Easy
+description: |
+  <strong>OSINT Murder Mystery : Section 1 : The Victim</strong><br><br>
+  A murder has taken place. The victim, <strong>Gregson Green</strong>, was last seen alive on the South Bank promenade on 10 May 2026. To understand what happened, you must first retrace his movements.<br><br>
+  You have access to <strong>Green's camera roll</strong> (Green.zip) and his <strong>social media accounts</strong>. Use EXIF metadata extraction tools, reverse geocoding, and social media investigation to reconstruct where Green was — and what happened in the hours before his death.<br><br>
+  You will get to read the witness statements as you go, answering questions to unlock each character's path.<br>
+  Please note: you will need to create an account for Instagram and LinkedIn to complete the challenge
+  Download Green's camera roll and begin your investigation: <a href="/challenges/files/MurderMystery/Green/green.zip" target="_blank">/challenges/files/MurderMystery/Green/green.zip</a><br>

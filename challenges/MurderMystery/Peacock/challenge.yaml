@@ -1,0 +1,11 @@
+title: "Peacock : Suspect 2"
+points: 300
+difficulty: Medium
+prerequisite_title: "White : Suspect 1"
+description: |
+  <strong>OSINT Murder Mystery : Section 3 : The Path of Peter Peacock</strong><br><br>
+  Peter Peacock's statement: <a href="/challenges/files/MurderMystery/Peacock/peacock_statement.txt" target="_blank">/challenges/files/MurderMystery/Peacock/peacock_statement.txt</a><br><br>
+  <br><br>
+  Use <strong>Peacock's camera roll</strong>  <a href="/challenges/files/MurderMystery/Peacock/peacock.zip" target="_blank">/challenges/files/MurderMystery/Peacock/peacock.zip</a><br> and his Instagram to map his route and verify his account.<br><br>
+  Watch for gaps in the metadata — not every photo tells the full story.<br><br>
+  <em>Download Peacock's camera roll and trace his movements.</em>

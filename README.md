@@ -18,8 +18,25 @@ uv run python -m scripts.load_challenges
 # Load questions and points for each challenge
 uv run python -m scripts.add_questions_with_points
 
+# Load full OSINT Murder Mystery question set
+uv run python -m scripts.add_murder_mystery_questions
+
 # (Optional) Seed dummy teams for testing
 uv run python -m scripts.dummy_teams
+```
+
+### Reset database (fresh start)
+
+If you want to rebuild everything from scratch (only if needed):
+
+```bash
+# Remove SQLite database (Windows PowerShell)
+Remove-Item .\ctf.db -Force
+
+# Recreate challenges + all question sets
+uv run python -m scripts.load_challenges
+uv run python -m scripts.add_questions_with_points
+uv run python -m scripts.add_murder_mystery_questions
 ```
 
 ## Running
@@ -49,7 +66,7 @@ description: Find the hidden flag.
 
 ### Challenge Files (Image/PDF links)
 
-Cn add downloadable files (image, PDF, etc.) directly from challenge descriptions.
+Can add downloadable files (image, PDF, etc.) directly from challenge descriptions.
 
 1. Place files in the challenge folder, for example:
    - `challenges/HouseRules/house-rules.jpg`
@@ -152,17 +169,23 @@ The UI will render two decimal input boxes for latitude and longitude, joined by
 
 ### Time Block Input (Frontend)
 
-For HH:MM input in 24-hour format, set:
+For HH:MM:SS input in 24-hour format, set:
 
 - `question_type="time_blocks"`
-- `expected_answer="HH:MM"` (for example `"14:32"`)
-- `instructions="Enter the time as HH:MM using 24-hour format."`
+- `expected_answer="HH:MM:SS"` (for example `"14:32:45"`)
+- `instructions="Enter the time as HH:MM:SS using 24-hour format."`
 - `answer_type="exact"`
 
-The UI renders two numeric boxes (hour and minute) and submits a single `HH:MM` value.
+The UI renders three numeric boxes (hour, minute, and second) and submits a single `HH:MM:SS` value.
 
 
 ## API Reference
+
+## Frontend Notes
+
+- The `/ctf` page groups content into:
+  - **Story Mode** (Murder Mystery entry that expands into story sections)
+  - **Other Challenges** (all standard standalone challenges)
 
 ### Teams API
 - GET /api/teams/ - List all teams

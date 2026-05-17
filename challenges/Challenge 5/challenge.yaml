@@ -2,6 +2,10 @@ title: Challenge 5
 points: 300
 difficulty: Medium
 description: |
+  This exercise examines whether a photograph has been correctly attributed to a specific place, time, and event.<br>
+  You must evaluate the image file itself and compare it with external information and analyse geographical clues to determine whether the claim is credible.<br><br>
+  The image below was posted on a private messaging group with the claim that it shows a rocky mountain lookout somewhere in Sri Lanka photographed on April 22, 2022, “late afternoon”.<br>
+  Your task is to verify the claim by answering the questions using open-source techniques.<br>
   Download image: <a href="/challenges/files/Challenge 5/house-rules.jpg" target="_blank">house-rules.jpg</a><br>
-  Use the provided image to answer the questions using OSINT and metadata analysis techniques.
+
   

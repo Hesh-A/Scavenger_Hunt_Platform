@@ -2,6 +2,8 @@ title: Challenge 6
 points: 300
 difficulty: Easy
 description: |
-  Download pdf: <a href="/challenges/files/Challenge 6/Redhill.pdf" target="_blank">Redhill.pdf</a><br>
+  A PDF file titled “Redhill_Donation.pdf” was shared in a WhatsApp group. The sender claimed it was an official donation receipt issued by a registered international NGO based in Singapore. Several people questioned whether the document was real.<br><br>
+  Your task is to verify the authenticity of the PDF using open source intelligence techniques.<b`r><br>
+  Download pdf: <a href="/challenges/files/Challenge 6/Redhill_Donation.pdf" target="_blank">Redhill_Donation.pdf</a><br><br>
   Use the provided pdf to answer the questions using OSINT and metadata analysis techniques. (pdf password  = "OSINT_B")
 

@@ -1,6 +1,6 @@
 title: Challenge 2
 points: 300
-difficulty: Medium
+difficulty: Medium - Hard
 description: |
  A set of images has been extracted from a suspect's device. The images vary in quality, and some may have been altered or degraded.
  Your task is to analyse all available evidence, including visual details, metadata, and any versioning artefacts. <br><br>

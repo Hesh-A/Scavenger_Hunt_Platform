@@ -1,11 +1,10 @@
 """
-Load challenges from challenges/<folder>/challenge.yaml into the database.
+Load challenges from challenge.yaml files under the challenges directory.
 
 Usage:
     python -m scripts.load_challenges
 """
 
-import os
 import sys
 from pathlib import Path
 
@@ -32,11 +31,9 @@ def load_challenges(challenges_dir: Path = CHALLENGES_DIR) -> None:
     CtfDB.init()
 
     raw: list[dict] = []
-    for folder in os.listdir(challenges_dir):
-        folder_path = challenges_dir / folder
-        yaml_file = folder_path / "challenge.yaml"
-        if folder_path.is_dir() and yaml_file.is_file():
-            with open(yaml_file) as f:
+    for yaml_file in challenges_dir.rglob("challenge.yaml"):
+        if yaml_file.is_file():
+            with open(yaml_file, encoding="utf-8") as f:
                 data = yaml.safe_load(f)
                 raw.append(data)
 
@@ -77,6 +74,28 @@ def load_challenges(challenges_dir: Path = CHALLENGES_DIR) -> None:
             f"Challenges synced. Created: {created_count}, Updated: {updated_count}, "
             f"Total: {len(existing_challenges)}"
         )
+
+    # Second pass: set prerequisite_challenge_id from prerequisite_title fields
+    prereq_pairs = [
+        (data["title"].strip(), data["prerequisite_title"].strip())
+        for data in raw
+        if data.get("prerequisite_title")
+    ]
+    if prereq_pairs:
+        with CtfDB.session() as session:
+            all_challenges = {
+                c.title.strip().lower(): c
+                for c in session.exec(select(Challenge)).all()
+            }
+            for title, prereq_title in prereq_pairs:
+                challenge = all_challenges.get(title.lower())
+                prereq = all_challenges.get(prereq_title.lower())
+                if challenge and prereq:
+                    challenge.prerequisite_challenge_id = prereq.id
+                    print(f"Linked prerequisite: '{title}' requires '{prereq_title}'")
+                elif not prereq:
+                    print(f"WARNING: prerequisite '{prereq_title}' not found for '{title}'")
+            session.commit()
 
 
 if __name__ == "__main__":
