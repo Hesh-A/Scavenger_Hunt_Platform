@@ -82,7 +82,6 @@ description: |
 Notes:
 - Files are served from `/challenges/files/...`
 - `challenge.yaml` is blocked from direct download
-- `scripts.load_challenges` now syncs updates (existing challenges are updated, not skipped)
 
 ## Question-Based Automarking System
 

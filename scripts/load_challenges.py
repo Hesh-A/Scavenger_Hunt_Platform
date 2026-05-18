@@ -35,6 +35,12 @@ def load_challenges(challenges_dir: Path = CHALLENGES_DIR) -> None:
         if yaml_file.is_file():
             with open(yaml_file, encoding="utf-8") as f:
                 data = yaml.safe_load(f)
+                # Infer category from directory path
+                parts = yaml_file.parts
+                if "MurderMystery" in parts:
+                    data["category"] = "murder_mystery"
+                else:
+                    data["category"] = None
                 raw.append(data)
 
     raw.sort(key=lambda x: DIFFICULTY_ORDER.get(x.get("difficulty", "").lower(), 999))
@@ -55,6 +61,7 @@ def load_challenges(challenges_dir: Path = CHALLENGES_DIR) -> None:
                 challenge.points = data["points"]
                 challenge.difficulty = data["difficulty"]
                 challenge.description = data["description"]
+                challenge.category = data.get("category")
                 updated_count += 1
                 print(f"Updated challenge: {data['title']}")
             else:
@@ -63,6 +70,7 @@ def load_challenges(challenges_dir: Path = CHALLENGES_DIR) -> None:
                     points=data["points"],
                     difficulty=data["difficulty"],
                     description=data["description"],
+                    category=data.get("category"),
                 )
                 session.add(challenge)
                 existing_challenges[title_key] = challenge

@@ -1,26 +1,8 @@
 const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789";
 const randEnd = 30;
 
-const STORY_MODE_KEYWORDS = [
-  "green",
-  "white",
-  "peacock",
-  "plum",
-  "mustard",
-  "crossreference",
-  "finalaccusation",
-];
-
-function normalizeTitle(value) {
-  return String(value || "")
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]/g, "");
-}
-
 function isStoryModeChallenge(challenge) {
-  const normalized = normalizeTitle(challenge.title);
-  return STORY_MODE_KEYWORDS.some((keyword) => normalized.includes(keyword));
+  return challenge.category === "murder_mystery";
 }
 
 document.addEventListener("DOMContentLoaded", () => {

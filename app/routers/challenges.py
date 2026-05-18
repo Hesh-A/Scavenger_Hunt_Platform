@@ -206,6 +206,7 @@ def list_challenges(
                 points=challenge.points,
                 difficulty=challenge.difficulty,
                 description=challenge.description,
+                category=challenge.category,
                 solved=challenge.id in solved_ids,
                 locked=locked,
                 unlock_message=unlock_message,

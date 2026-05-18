@@ -81,6 +81,7 @@ class ChallengeBase(SQLModel):
     points: int = Field(ge=0, description="Points awarded for solving")
     difficulty: str = Field(description="One of: very easy, easy, medium, hard, very hard")
     description: str = Field(description="Challenge prompt shown to competitors")
+    category: Optional[str] = Field(default=None, description="Optional category tag, e.g. 'murder_mystery'")
 
 
 class Challenge(ChallengeBase, table=True):
