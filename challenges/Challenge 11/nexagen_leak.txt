@@ -1,0 +1,81 @@
+Return-Path: <leaks@nexagen-pharma.com>
+Delivered-To: j.hartley@investigatewire.org
+Received: from mx1.investigatewire.org (mx1.investigatewire.org [104.21.48.92])
+        by mail.investigatewire.org (Postfix) with ESMTP id 4Nq8Kv3mF2z7Rp
+        for <j.hartley@investigatewire.org>;
+        Fri, 15 Mar 2024 09:27:45 -0500 (EST)
+Received: from mail.primeshift-agency.net (unknown [46.161.9.82])
+        by mx1.investigatewire.org (Postfix) with ESMTPS id 4Nq8Kt1xZ2z9Qq
+        (version=TLS1_2 cipher=ECDHE-RSA-AES256-GCM-SHA384 bits=256/256);
+        Fri, 15 Mar 2024 09:27:33 -0500 (EST)
+Received: from localhost (localhost [127.0.0.1])
+        by mail.primeshift-agency.net (Postfix) with ESMTP id 3Xm7Kh2nP1;
+        Fri, 15 Mar 2024 14:27:31 +0000 (UTC)
+X-Spam-Status: FAIL
+X-Spam-Score: 9.4
+X-Spam-Checks:
+   [FAIL] DKIM_SIGNATURE_INVALID  (+3.5) Signature present but validation failed
+   [FAIL] DKIM_ADSP_NXDOMAIN      (+2.0) Signing domain has no ADSP record in DNS
+   [FAIL] SPF_HARD_FAIL           (+1.9) IP not authorised to send for this domain
+   [WARN] HELO_MISMATCH           (+1.2) HELO hostname mail.primeshift-agency.net does not match From domain nexagen-pharma.com
+   [WARN] NEWLY_REGISTERED_DOMAIN (+0.5) Domain nexagen-pharma.com registered < 60 days ago
+   [INFO] REPLY_TO_FREEMAIL       (+0.3) Reply-To uses a free/anonymous mail service
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=nexagen-pharma.com; s=mail2023; t=1710512851;
+        bh=9fKaR2mXoPlQ4hVbZnT6uD8wYcJ1sE3g=;
+        b=[SIGNATURE_INVALID -- public key not found in DNS for selector mail2023._domainkey.nexagen-pharma.com]
+Authentication-Results: mx1.investigatewire.org;
+        dkim=fail (public key not found) header.d=nexagen-pharma.com;
+        spf=fail (nexagen-pharma.com does not designate 46.161.9.82 as a permitted sender)
+        smtp.mailfrom=leaks@nexagen-pharma.com;
+        dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=nexagen-pharma.com
+Message-ID: <20240315142731.GH2847@nexagen-pharma.com>
+Date: Fri, 15 Mar 2024 14:27:31 +0000
+From: "Dr. Elena Vasquez -- Nexagen R&D" <leaks@nexagen-pharma.com>
+To: j.hartley@investigatewire.org
+Reply-To: secure-wblow-7x@proton.me
+Subject: =?UTF-8?B?W1VSR0VOVF0gRmFsc2lmaWVkIHRyaWFsIGRhdGEgLSBOZXhhZ2VuIFBoYXJtYWNldXRpY2Fscw==?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="----=_Part_7734_NexagenLeak.1710512851"
+X-Mailer: The Bat! 10.5 (64-bit)
+X-Priority: 1 (Highest)
+X-Originating-IP: 46.161.9.82
+
+------=_Part_7734_NexagenLeak.1710512851
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+Mr. Hartley,
+
+I am a senior researcher within the Phase III clinical division at Nexagen =
+Pharmaceuticals. I cannot reveal my identity at this stage, but what I am =
+about to share documents the systematic falsification of efficacy data for =
+Nexagen's lead compound, NXG-401, ahead of its Q2 FDA submission.
+
+The attached archive contains:
+  - Raw trial data exports (SPSS format) showing unmodified outcomes
+  - Internal email chain between CMO Richard Ashby and lead =
+    statistician Dr. P. Ofosu dated Jan-Feb 2024
+  - A redacted copy of the FDA pre-submission briefing, which =
+    contradicts the figures published in the Feb 2024 Lancet letter
+
+I have been gathering the courage to come forward for several months. =
+The documents speak for themselves. Please verify everything before =
+publishing -- I cannot be named under any circumstances.
+
+Do NOT reply to this address. It will not reach me. Use the ProtonMail =
+above and use the subject line: NXG-SECURE.
+
+The patients in the trial deserve the truth.
+
+-- E.V.
+
+------=_Part_7734_NexagenLeak.1710512851
+Content-Type: application/octet-stream; name="NXG401_raw_CONFIDENTIAL.zip"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="NXG401_raw_CONFIDENTIAL.zip"
+
+[ATTACHMENT STRIPPED BY INVESTIGATEWIRE MAIL GATEWAY]
+[Contact sysadmin@investigatewire.org to retrieve attachment if required]
+
+------=_Part_7734_NexagenLeak.1710512851--

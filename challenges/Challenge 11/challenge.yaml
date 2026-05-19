@@ -1,0 +1,7 @@
+title: Challenge 11
+points: 300
+difficulty: Medium
+description: |
+  In this challenge, you’ll apply OSINT techniques to determine details about a fabricated email sent to a journalist at Investigate Wire.
+  You have been provided the email source dump and will have to determine details about the email and the sender.<br>
+  Download Email Source: <a href="/challenges/files/Challenge 11/nexagen_leak.txt" target="_blank">nexagen_leak.txt</a><br>
