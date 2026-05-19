@@ -50,7 +50,7 @@ MURDER_MYSTERY_QUESTIONS: dict[str, list[dict]] = {
             "type": "time_blocks",
             "required": True,
             "points": 50,
-            "expected_answer": "11:58:00",
+            "expected_answer": "11:58:47",
             "answer_type": "exact",
             "instructions": "Enter the time as HH:MM:SS using 24-hour format.",
             "hint": "Instagram strips metadata from posts — look at the same image in Green's camera roll (Green_011.jpeg) which retains the original EXIF timestamp.",

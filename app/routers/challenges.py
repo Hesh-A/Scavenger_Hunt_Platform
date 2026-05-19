@@ -62,6 +62,15 @@ def get_lock_status(challenge: Challenge, completed_ids: set[int], session: Sess
     return True, "Complete the prerequisite section to unlock this challenge."
 
 
+def challenge_sort_key(challenge: Challenge) -> tuple[int, int | str]:
+    """Sort numbered challenges by title number (e.g., Challenge 2 before Challenge 10)."""
+    match = re.search(r"\d+", challenge.title)
+    if match:
+        return (0, int(match.group(0)))
+    # Keep non-numbered titles after numbered ones, sorted alphabetically.
+    return (1, challenge.title.lower())
+
+
 
 
 # automarking logic
@@ -181,7 +190,7 @@ def validate_answer(question: Question, submitted_answer: str) -> Tuple[int, str
     response_model=list[ChallengePublic],
     summary="List all challenges",
     description=(
-        "Returns every challenge sorted by difficulty. "
+        "Returns every challenge sorted by challenge number. "
         "The `solved` field is `true` when the authenticated team has already submitted the correct answer. "
     ),
 )
@@ -192,7 +201,9 @@ def list_challenges(
     offset: int = Query(default=0, ge=0, description="Pagination offset"),
     limit: int = Query(default=50, ge=1, le=100, description="Max results to return"),
 ):
-    challenges = session.exec(select(Challenge).offset(offset).limit(limit)).all()
+    all_challenges = session.exec(select(Challenge)).all()
+    sorted_challenges = sorted(all_challenges, key=challenge_sort_key)
+    challenges = sorted_challenges[offset : offset + limit]
 
     solved_ids = get_completed_challenge_ids(session, member.team_id)
 

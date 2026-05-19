@@ -42,6 +42,21 @@ class TestListChallenges:
         assert r.status_code == 200
         assert len(r.json()) == 1
 
+    def test_challenges_sorted_by_numeric_title(self, client_alpha, session):
+        session.add_all(
+            [
+                Challenge(title="Challenge 10", points=10, difficulty="easy", description="tenth"),
+                Challenge(title="Challenge 2", points=10, difficulty="hard", description="second"),
+                Challenge(title="Challenge 1", points=10, difficulty="medium", description="first"),
+            ]
+        )
+        session.commit()
+
+        r = client_alpha.get("/api/challenges/")
+        assert r.status_code == 200
+        titles = [item["title"] for item in r.json()]
+        assert titles == ["Challenge 1", "Challenge 2", "Challenge 10"]
+
     def test_locked_field_true_when_prerequisite_unsolved(self, client_alpha, session, challenge_easy, challenge_hard):
         challenge_hard.prerequisite_challenge_id = challenge_easy.id
         session.add(challenge_hard)

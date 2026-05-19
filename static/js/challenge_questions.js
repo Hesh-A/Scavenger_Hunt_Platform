@@ -432,6 +432,7 @@ document.addEventListener("DOMContentLoaded", () => {
           } else if (q.question_type === "time_blocks") {
             document.getElementById(`question-${q.id}-hour`).value = "";
             document.getElementById(`question-${q.id}-minute`).value = "";
+            document.getElementById(`question-${q.id}-second`).value = "";
           } else {
             const input = document.getElementById(`question-${q.id}`);
             if (input) input.value = "";
